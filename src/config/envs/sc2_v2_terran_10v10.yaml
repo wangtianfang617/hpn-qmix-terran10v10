@@ -1,10 +1,9 @@
 env: sc2_v2
 
 env_args:
-  change_fov_with_move: False  # if True, we split the full field-of-view into 4 90-degree sectors (instead of 12 30-degree sectors), each of which corresponds to `move north, south, east, west'.
-  #  %%%%%%%%%%%%%%%%%%%%%% new config compared to v1 %%%%%%%%%%%%%%%%%%%%%%
+  change_fov_with_move: False  # if True, split full FoV into 4 90-degree sectors instead of 12 30-degree sectors
   capability_config:
-    # Terran 10v10: 我方 10 个单位 vs 敌方 10 个单位(与 10gen_terran 地图一致)
+    # Terran 10v10: 10 allied units vs 10 enemy units (matches the 10gen_terran map)
     n_units: 10
     team_gen:
       dist_type: "weighted_teams"
@@ -30,13 +29,11 @@ env_args:
   map_name: "10gen_terran"
   obs_own_pos: True
   obs_starcraft: True
-  #  conic_fov: True
-  # Since our target is not to design more efficient exploration algorithms, we keep the field-of-view and attack of the agents a full circle as in SMAC-V1.
+  # We keep the field-of-view and attack a full circle as in SMAC-V1.
   conic_fov: False
   num_fov_actions: 12
   kill_unit_step_mul: 2
   fully_observable: False
-  #  %%%%%%%%%%%%%%%%%%%%%% new config compared to v1 %%%%%%%%%%%%%%%%%%%%%%
 
   continuing_episode: False
   difficulty: "7"
@@ -67,12 +64,12 @@ env_args:
   heuristic_rest: False
   debug: False
 
-  # ------------------ 缺员(short-handed)实验配置(新增) ------------------
-  # kill_ally_prob : 每个 episode 开局击杀一名我方单位的概率
-  #                  0.0 = 永远满员(10v10)
-  #                  0.5 = 一半回合满员、一半回合缺员(9v10)
-  #                  1.0 = 永远缺员(9v10)
-  # kill_ally_num  : 每次击杀的我方单位数量(默认 1 → 9v10)
+  # ---- short-handed (missing-teammate) experiment config (added) ----
+  # kill_ally_prob: probability of killing one allied unit at episode start.
+  #                 0.0 = always full (10v10)
+  #                 0.5 = half full, half short-handed (9v10)
+  #                 1.0 = always short-handed (9v10)
+  # kill_ally_num: number of allied units killed each time (default 1 -> 9v10)
   kill_ally_prob: 0.0
   kill_ally_num: 1
 
