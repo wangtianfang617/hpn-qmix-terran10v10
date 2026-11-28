@@ -1,26 +1,23 @@
-# HPN-QMIX 实验依赖
+# HPN-QMIX 实验依赖（已锁关键版本，避免冲突）
 # 完整安装步骤见 install_dependencies.sh（含 SC2 安装见 install_sc2.sh）
-# Python 3.8 推荐；PyTorch 请按本机 CUDA 版本自行选择，参考 install_dependencies.sh 中的 cudatoolkit=11.1
+# 强烈建议 Python 3.8；PyTorch 请按本机 CUDA 版本自行选择（见 install_dependencies.sh）
 
-# 深度学习框架
+# 深度学习框架（先单独装，按 CUDA 版本选）
 torch>=1.8
 
-# pymarl3 运行所需
+# ---- pymarl3 运行所需（关键版本务必锁死，否则会冲突）----
 sacred==0.8.7
-numpy
-scipy
-gym==0.10.8
-matplotlib
-seaborn
-pyyaml==5.3.1
-pygame
+numpy==1.23.5        # 关键：必须 <1.24（1.24 移除了 np.int/np.float，老 gym/SMAC 会崩）
+scipy==1.10.1        # 关键：与 numpy 1.23 兼容
+gym==0.10.8          # 关键：老版本，不可升级（新 gym 的 API 不兼容）
+matplotlib==3.7.3
+seaborn==0.12.2
+pyyaml==5.3.1        # 关键：老版本；Python 3.8 用 wheel 没问题（3.9+ 编译可能失败）
+pygame==2.1.3
 tensorboard-logger
 
-# StarCraft II / SMAC 依赖（SMAC-V1/V2 已内置在 src/envs 下，无需单独安装 smac 包）
-protobuf<3.21
-pysc2>=3.0.0
+# ---- StarCraft II / SMAC 依赖（SMAC-V1/V2 已内置在 src/envs 下）----
+protobuf==3.20.3     # 关键：必须 <3.21，否则 pysc2 崩
+pysc2==3.0.0
 s2clientprotocol>=4.10.1.75800.0
 absl-py>=0.1.0
-
-# 实验脚本 plotting
-# （matplotlib 已包含）
