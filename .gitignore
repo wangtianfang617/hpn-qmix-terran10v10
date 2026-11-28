@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+
+# 训练产物 / 模型 / 结果（不提交）
+results/
+experiments/results/
+*.png
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# StarCraft II（install_sc2.sh 会安装，不提交二进制）
+3rdparty/
+StarCraftII/
+
+# IDE / 系统
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

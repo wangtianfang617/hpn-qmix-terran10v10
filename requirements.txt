@@ -1,0 +1,26 @@
+# HPN-QMIX 实验依赖
+# 完整安装步骤见 install_dependencies.sh（含 SC2 安装见 install_sc2.sh）
+# Python 3.8 推荐；PyTorch 请按本机 CUDA 版本自行选择，参考 install_dependencies.sh 中的 cudatoolkit=11.1
+
+# 深度学习框架
+torch>=1.8
+
+# pymarl3 运行所需
+sacred==0.8.7
+numpy
+scipy
+gym==0.10.8
+matplotlib
+seaborn
+pyyaml==5.3.1
+pygame
+tensorboard-logger
+
+# StarCraft II / SMAC 依赖（SMAC-V1/V2 已内置在 src/envs 下，无需单独安装 smac 包）
+protobuf<3.21
+pysc2>=3.0.0
+s2clientprotocol>=4.10.1.75800.0
+absl-py>=0.1.0
+
+# 实验脚本 plotting
+# （matplotlib 已包含）
