@@ -46,8 +46,8 @@ from utils.logging import Logger                   # noqa: E402
 # --------------------------------------------------------------------------- #
 def _recursive_update(d, u):
     for k, v in u.items():
-        if isinstance(v, collections.Mapping) and isinstance(d.get(k, {}), collections.Mapping):
-            d[k] = _recursive_update(d[k], v)
+        if isinstance(v, collections.Mapping):
+            d[k] = _recursive_update(d.get(k, {}), v)
         else:
             d[k] = v
     return d
@@ -405,10 +405,18 @@ def make_parser():
     p.add_argument("--cpu", action="store_true", default=False,
                    help="强制使用 CPU(默认跟随 yaml 的 use_cuda，无 GPU 时自动回退)")
 
+    def _add_common(subp):
+        # let global args (--alg/--env-config/--seed/--cpu) also appear after the subcommand
+        subp.add_argument("--alg", default=argparse.SUPPRESS)
+        subp.add_argument("--env-config", default=argparse.SUPPRESS)
+        subp.add_argument("--seed", type=int, default=argparse.SUPPRESS)
+        subp.add_argument("--cpu", action="store_true", default=argparse.SUPPRESS)
+
     sub = p.add_subparsers(dest="command", required=True)
 
     # train
     pt = sub.add_parser("train", help="训练策略 A(满员)/B(一半缺员)/reference(缺员参照)")
+    _add_common(pt)
     pt.add_argument("--strategy", choices=["A", "B", "reference"], required=True)
     pt.add_argument("--t-max", type=int, default=None)
     pt.add_argument("--save-model-interval", type=int, default=None)
@@ -416,6 +424,7 @@ def make_parser():
 
     # eval
     pe = sub.add_parser("eval", help="加载 checkpoint 评估胜率")
+    _add_common(pe)
     pe.add_argument("--checkpoint", required=True)
     pe.add_argument("--load-step", type=int, default=0)
     pe.add_argument("--kill-ally-prob", type=float, default=1.0)
@@ -425,6 +434,7 @@ def make_parser():
 
     # finetune
     pf = sub.add_parser("finetune", help="缺员微调并输出胜率曲线")
+    _add_common(pf)
     pf.add_argument("--checkpoint", required=True)
     pf.add_argument("--load-step", type=int, default=0)
     pf.add_argument("--budget", type=int, default=500000)
