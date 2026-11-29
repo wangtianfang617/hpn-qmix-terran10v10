@@ -15,6 +15,7 @@ seaborn==0.12.2
 pyyaml==5.3.1        # old; OK on Python 3.8 via wheel (may fail to build on 3.9+)
 pygame==2.1.3
 tensorboard-logger
+cloudpickle           # required by parallel_runner on Windows (multiprocessing spawn)
 
 # StarCraft II / SMAC deps (SMAC-V1/V2 are bundled under src/envs, no separate install)
 protobuf==3.20.3     # must be <3.21, otherwise pysc2 breaks
