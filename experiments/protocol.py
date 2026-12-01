@@ -240,6 +240,7 @@ def _log_model_dir(args):
                               args.rnn_hidden_dim, args.buffer_size, args.batch_size,
                               args.td_lambda, args.epsilon_finish,
                               args.epsilon_anneal_time // 1000))
+    logdir = os.path.join(logdir, "kill_prob={}".format(args.env_args.get("kill_ally_prob", 0.0)))
     return logdir
 
 
