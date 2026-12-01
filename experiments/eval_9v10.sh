@@ -9,5 +9,5 @@ mkdir -p experiments/results
 
 CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}" \
 python experiments/protocol.py eval --checkpoint "$CKPT" \
-    --kill-ally-prob 1.0 --test-nepisode 32 --seed 12345 \
+    --kill-ally-prob 1.0 --test-nepisode 100 --seed 12345 --n-seeds 5 \
     --out-json experiments/results/eval_9v10.json

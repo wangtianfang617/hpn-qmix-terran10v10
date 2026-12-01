@@ -325,28 +325,44 @@ def cmd_train(args, logger):
 
 
 def cmd_eval(args, logger):
-    seed_everything(args.seed)
-    # 评估固定用单环境顺序运行，保证可复现
-    args.batch_size_run = 1
-    runner, _, learner = build_runner_and_learner(args, logger)
-    load_checkpoint(args, runner, learner, args.checkpoint_path, args.load_step)
+    base_seed = args.seed
+    n_seeds = getattr(args, "n_seeds", 1)
+    seeds = [base_seed + i for i in range(n_seeds)]
+    args.batch_size_run = 1  # 评估固定用单环境顺序运行，保证可复现
 
-    wr, wins, total = evaluate_winrate(args, runner, args.test_nepisode)
+    per_seed = []
+    for seed in seeds:
+        args.seed = seed
+        args.env_args["seed"] = seed
+        seed_everything(seed)
+        runner, _, learner = build_runner_and_learner(args, logger)
+        load_checkpoint(args, runner, learner, args.checkpoint_path, args.load_step)
+        wr, wins, total = evaluate_winrate(args, runner, args.test_nepisode)
+        per_seed.append({"seed": seed, "wins": wins, "total": total, "win_rate": wr})
+        logger.console_logger.info(f"[eval] seed={seed}: win_rate={wr:.4f} ({wins}/{total})")
+        runner.close_env()
+
+    total_wins = sum(r["wins"] for r in per_seed)
+    total_episodes = sum(r["total"] for r in per_seed)
+    mean_wr = total_wins / total_episodes if total_episodes > 0 else 0.0
+
     result = {
         "checkpoint": args.checkpoint_path,
         "load_step": args.load_step,
         "kill_ally_prob": args.env_args["kill_ally_prob"],
         "test_nepisode": args.test_nepisode,
-        "wins": wins,
-        "total": total,
-        "win_rate": wr,
+        "n_seeds": n_seeds,
+        "seeds": seeds,
+        "per_seed": per_seed,
+        "mean_win_rate": mean_wr,
+        "mean_wins": total_wins,
+        "mean_total": total_episodes,
     }
     print(json.dumps(result, indent=2))
     if args.out_json:
         with open(args.out_json, "w") as f:
             json.dump(result, f, indent=2)
         logger.console_logger.info(f"胜率已写入 {args.out_json}")
-    runner.close_env()
 
 
 def cmd_finetune(args, logger):
@@ -430,6 +446,7 @@ def make_parser():
     pe.add_argument("--load-step", type=int, default=0)
     pe.add_argument("--kill-ally-prob", type=float, default=1.0)
     pe.add_argument("--test-nepisode", type=int, default=None)
+    pe.add_argument("--n-seeds", type=int, default=1, help="评估多个 seed 取平均（从 --seed 开始连续递增）")
     pe.add_argument("--out-json", default=None)
     pe.set_defaults(func="eval")
 
@@ -485,6 +502,7 @@ def main():
             overrides["test_nepisode"] = cli.test_nepisode
         args = build_args(config, overrides)
         args.out_json = cli.out_json
+        args.n_seeds = cli.n_seeds
         cmd_eval(args, logger)
 
     elif cli.command == "finetune":
